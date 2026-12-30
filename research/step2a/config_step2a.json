@@ -1,0 +1,36 @@
+{
+  "version": "step2a-v1.1",
+  "step1_config": "config_step1.json",
+  "step1_config_sha256": "1ae368c4854e4204497578ddfe920599b59847c5d3954dfb8c5ec5f5d59c55e7",
+  "seed": 2026,
+  "tau": 1095,
+  "designs": {
+    "x5": {"repeats": 5, "outer_folds": 3, "prognostic_params_from": "step1_outputs/e1/e1_checkpoints", "fold_reference": "step1_outputs/e1/e1_fold_assignments.csv"},
+    "x20": {"repeats": 20, "outer_folds": 3, "prognostic_params_from": "step1_outputs/e7/rep20_checkpoints", "fold_reference": "step1_outputs/e4/rep20_fold_assignments.csv"}
+  },
+  "primary": {"design": "x5", "mechanism": "MCAR", "pattern": "SG", "p": 0.25, "mask_replicate": 0, "contrast": "A_minus_B", "metric": "IBS_whole_fold", "interval": "nadeau_bengio_95_approx"},
+  "patterns": {"S": ["stage_group"], "G": ["grade_model", "grade"], "SG": ["stage_group", "grade_model", "grade"]},
+  "pattern_codes": {"S": 1, "G": 2, "SG": 3},
+  "mechanisms": {"MCAR": {"code": 1, "patterns": ["S", "G", "SG"]},
+                 "MAR": {"code": 2, "patterns": ["S", "G", "SG"], "log_weight_age_per_train_sd": 0.6931471805599453, "log_weight_small_tss": 0.6931471805599453, "small_tss_train_count_below": 10},
+                 "MNAR": {"code": 3, "patterns": ["S", "SG"], "weight_stage_III_IV": 2.0, "weight_stage_I_II": 1.0}},
+  "proportions": [0.0, 0.10, 0.25, 0.50, 1.00],
+  "n_mask_rule": "round(p * n_test) with Python round (banker's rounding); p=0.25, n_test=163 -> 41",
+  "mask_seed_rule": "numpy.random.default_rng([seed, repeat, fold, pattern_code, mechanism_code, mask_replicate])",
+  "mask_replicates_secondary": {"scenario": "primary", "replicates": [1, 100]},
+  "imputer": {
+    "factorisation": "P(s,g|X) = P(s|X) * P(g|s,X)",
+    "submodels": {"I1": "stage | X", "I2": "grade_model | X, stage", "I3": "stage | X, grade_model"},
+    "clinical_X": ["age_z_train", "sex_male", "tss_dummies_preprocessor_min_tss_10"],
+    "titan_X": ["clinical_X", "titan_pcs_k8_preprocessor_img_block"],
+    "k_imp": 8,
+    "estimator": "sklearn LogisticRegression (multinomial via lbfgs), L2 (l1_ratio=0), C=1.0, tol=1e-6, fit_intercept=True, on StandardScaler-standardised design (fit on training fold)",
+    "convergence_fallback": [{"C": 1.0, "max_iter": 1000}, {"C": 1.0, "max_iter": 5000}, {"C": 0.1, "max_iter": 5000}],
+    "final_failure": "fit marked failed and reported; affected (fold, configuration) results flagged; primary requires all 15 folds",
+    "outcome_used": false
+  },
+  "marginalisation": "exact over the finite category space: S 4 stages, G 3 grades, SG 12 combinations; S_hat(t|X) = sum P(s,g|X) S(t|X,s,g); expected linear predictor for Uno C",
+  "configurations": {"A": ["M1", "clinical"], "B": ["M1", "titan"], "C": ["M3", "clinical"], "D": ["M3", "titan"]},
+  "pattern_submodels": {"design": "x5", "params_from": "step1_outputs/e4/primary_checkpoints", "map": {"S": "no_stage", "G": "no_grade", "SG": "no_stage_grade"}},
+  "masked_subgroup_min_events_for_interpretation": 5
+}

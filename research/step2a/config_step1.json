@@ -1,0 +1,145 @@
+{
+ "version": "step1-v3",
+ "cohort": {
+  "manifest": "step0_final_tables/21_kirc_cohort_manifest.csv",
+  "n": 489,
+  "pfi_events": 144
+ },
+ "outcome": "PFI",
+ "tau": 1095,
+ "time_grid": [
+  30,
+  60,
+  90,
+  120,
+  150,
+  180,
+  210,
+  240,
+  270,
+  300,
+  330,
+  360,
+  390,
+  420,
+  450,
+  480,
+  510,
+  540,
+  570,
+  600,
+  630,
+  660,
+  690,
+  720,
+  750,
+  780,
+  810,
+  840,
+  870,
+  900,
+  930,
+  960,
+  990,
+  1020,
+  1050,
+  1080,
+  1095
+ ],
+ "seed": 2026,
+ "outer_folds": 3,
+ "outer_repeats": 5,
+ "inner_folds": 3,
+ "lambda_clin": 0.0001,
+ "tss_min_train": 10,
+ "grid": {
+  "k": [
+   8,
+   32
+  ],
+  "lam_img": [
+   0.1,
+   1.0,
+   10.0,
+   100.0
+  ],
+  "lam_tss": [
+   0.1,
+   1.0,
+   10.0
+  ]
+ },
+ "c4_rule": "C4_sex",
+ "swap_B": 50,
+ "mcmc_burn": 5000,
+ "mcmc_thin": 500,
+ "e0": {
+  "cells": [
+   [
+    "A",
+    1.0
+   ],
+   [
+    "B",
+    1.5
+   ],
+   [
+    "B",
+    3.0
+   ],
+   [
+    "Bp",
+    1.5
+   ],
+   [
+    "Bp",
+    2.0
+   ],
+   [
+    "Bp",
+    3.0
+   ],
+   [
+    "C",
+    1.5
+   ],
+   [
+    "D",
+    1.5
+   ],
+   [
+    "E",
+    1.5
+   ],
+   [
+    "F",
+    2.0
+   ]
+  ],
+  "sims_per_cell": 40,
+  "weibull_rho": 0.9,
+  "final_seed_base": 9000,
+  "pilot_seed_base": 5000,
+  "Bp_definition": "sum of unit-variance scores of cohort PCs 1-4 (equal weights) of standardised embeddings, residualised on clinical+TSS dummies, standardised",
+  "F_definition": "Bp signal + censoring time multiplied by exp(-0.8 * standardised stage)",
+  "detection_rule": "Nadeau-Bengio 95% interval (approximate) for the mean over 15 outer folds has lower bound > 0",
+  "reported": "detection rates with Wilson 95% Monte Carlo intervals, mean effects with Monte Carlo SE, standardised effects",
+  "target": {
+   "detection_rate_dC4_at_HR": 1.5,
+   "rate": 0.8,
+   "specificity_max_false_detection": 0.1,
+   "note": "pre-specified in v2; reported against the results, not changed"
+  }
+ },
+ "sensitivity_outer_repeats": 20,
+ "img_off_candidate": true,
+ "landmark": {
+  "L_days": 90,
+  "tau_prime": 1005
+ },
+ "notes": {
+  "grid": "R1 grid (pilot grid) + exact image-block-off; identical in E0 and in the real experiments (E1-E7)",
+  "design": "primary compact design 3-fold x 5 repeats, inner 3-fold; 20 repeats only as a sensitivity analysis",
+  "reverse_km": "censoring KM: events precede censorings at tied times; no floor on G (IPCWSupportError)"
+ }
+}

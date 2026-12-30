@@ -8,6 +8,10 @@
 ![Computer Vision](https://img.shields.io/badge/Computer%20Vision-Digital%20Pathology-6A1B9A)
 ![Status](https://img.shields.io/badge/Status-Research%20Prototype-blue)
 
+[![OncoPredict checks](https://github.com/manchevamarija/OncoPredict/actions/workflows/checks.yml/badge.svg)](https://github.com/manchevamarija/OncoPredict/actions/workflows/checks.yml)
+
+[Quick start](#getting-started) · [Results](#key-findings) · [Reproducibility guide](docs/REPRODUCIBILITY.md)
+
 ## Overview
 
 OncoPredict is a multimodal artificial intelligence research project that
@@ -23,6 +27,10 @@ By integrating computer vision, deep learning, statistical modeling and
 survival analysis, OncoPredict provides an interactive environment for
 exploring cancer progression risk, comparing predictive models and
 evaluating the contribution of medical imaging to healthcare analytics.
+
+![OncoPredict comparing two estimated three-year risks and event-free probability curves](docs/dashboard.png)
+
+*Interactive simulation in Macedonian using the first built-in example. The curves show estimated probabilities of remaining free of a progression-free interval (PFI) event.*
 
 ## Motivation
 
@@ -298,6 +306,10 @@ Its main contributions include:
 
 ## Reproducibility
 
+See the [reproduction guide](docs/REPRODUCIBILITY.md) for local tests, dependencies, input files and the distinction between verifying summaries and retraining.
+
+The [external survival table](results/2B_reference.csv) reports overall survival. The internal PFI analysis uses a different endpoint.
+
 The repository contains application source code, model training
 scripts, experimental implementations and selected aggregated results.
 
@@ -322,3 +334,4 @@ educational and experimental purposes.
 It is not a certified medical device and must not be used for
 clinical diagnosis, treatment recommendations or medical
 decision-making.
+

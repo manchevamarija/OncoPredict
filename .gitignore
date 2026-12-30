@@ -24,3 +24,9 @@ data/
 evidence/
 checkpoints/
 .cache/
+.venv-tests/
+.pytest_cache/
+step0_final_tables/
+step1_outputs/
+step2a_outputs/
+v4reference.json
