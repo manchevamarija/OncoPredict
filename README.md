@@ -1,95 +1,324 @@
-# OncoPredict v6
+# OncoPredict
 
-**Can a pathology slide improve kidney cancer risk estimates when clinical records are incomplete?**
+### AI-Powered Multimodal Cancer Prognosis and Survival Analysis
 
-OncoPredict is a research prototype for clear cell renal cell carcinoma (ccRCC). It combines clinical variables with features extracted from digitized tissue slides. The interactive application estimates the probability of a progression-free interval (PFI) event within three years and plots the probability of remaining event-free over time.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?logo=pytorch&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Research-00897B)
+![Computer Vision](https://img.shields.io/badge/Computer%20Vision-Digital%20Pathology-6A1B9A)
+![Status](https://img.shields.io/badge/Status-Research%20Prototype-blue)
 
-**Main finding.** Image features helped when both tumor stage and grade were hidden in a controlled experiment. With complete clinical information, the study found no clear improvement in survival prediction.
+## Overview
 
-Marija Mancheva · Faculty of Computer Science and Engineering (FINKI), Ss. Cyril and Methodius University in Skopje · Smart Healthcare and Smart Cities
+OncoPredict is a multimodal artificial intelligence research project that
+explores how digital pathology and clinical information can be combined
+to improve cancer prognosis and survival prediction.
 
-> For research and education only. Use de-identified data. The prototype does not diagnose cancer, recommend treatment or establish an individual's prognosis.
+The system focuses on clear cell renal cell carcinoma (ccRCC), a form
+of kidney cancer, and investigates whether deep learning representations
+extracted from histopathology images can provide additional predictive
+information when clinical records are incomplete.
 
-## What the project does
+By integrating computer vision, deep learning, statistical modeling and
+survival analysis, OncoPredict provides an interactive environment for
+exploring cancer progression risk, comparing predictive models and
+evaluating the contribution of medical imaging to healthcare analytics.
 
-1. **Processes whole-slide images.** The local Python server reads an SVS slide or a DICOM WSI series, selects tissue patches and prepares them at approximately 20× magnification. The pretrained CONCH encoder extracts patch features. TITAN combines the features and their spatial positions into a 768-dimensional slide vector.
-2. **Estimates risk with complete records.** The application compares a clinical Cox model with a model that also uses projected image features. Clinical inputs include age, sex, tumor stage, grade and collection site.
-3. **Handles missing stage or grade.** The application assigns probabilities to compatible stage–grade combinations. Method A uses clinical information. Method B also uses TITAN features. Both average predictions from the same clinical survival model using those probabilities.
-4. **Tests a separate neural classifier.** A multilayer perceptron (MLP) trained for this project uses age, sex, site and eight TITAN components. Its hidden layer has 16 ReLU units. It estimates probabilities for 12 combinations of four stages and three grade groups. Its output is displayed separately and does not change the survival curves.
+## Motivation
 
-The project uses pretrained CONCH and TITAN weights. The work includes slide processing, downstream model training, missing-data experiments, external evaluation and a local interface.
+Medical datasets frequently contain incomplete clinical information,
+which can affect the reliability of predictive models.
 
-## Results
+At the same time, histopathology images contain rich morphological
+information about tissue structure and tumor characteristics.
 
-### Survival prediction
+OncoPredict investigates whether this information can be extracted
+automatically using artificial intelligence and incorporated into
+predictive models to support more informative risk estimation.
 
-| Experiment | Comparison | Finding |
-| --- | --- | --- |
-| TCGA-KIRC, complete records, 15 test folds | Clinical model vs. clinical model with TITAN | Mean integrated Brier score (IBS) difference of 0.000058, corrected interval −0.002025 to 0.002142 |
-| TCGA-KIRC, stage and grade hidden at random for 25% of records | Clinical vs. image-assisted imputation | Overall IBS fell from 0.099564 to 0.094965, a 4.62% relative reduction |
-| CPTAC-CCRCC, 105 patients, overall survival | Clinical vs. clinical plus TITAN | C-index of 0.7920 vs. 0.7903 |
+The central research question is:
 
-Lower IBS indicates smaller prediction error. The 4.62% reduction applies to the entire evaluation sample under the specified masking scenario. It measures prediction error, not a change in patient risk. The external analysis measured overall survival (OS), a different endpoint from PFI.
+> Can artificial intelligence extract meaningful information from
+> histopathology images to improve cancer prognosis when clinical
+> information is incomplete?
 
-[Complete-record comparisons](results/e1_comparisons.csv) · [Missing-data experiments](results/STEP2A_results_A_D.csv) · [External survival metrics](results/2DE_metrics.csv)
+## Key Features
 
-### Predicting the hidden stage–grade combination
+- **Multimodal Machine Learning**  
+  Integration of clinical information and image-derived representations.
 
-| Cohort | Clinical A | TITAN-assisted B | MLP |
-| --- | ---: | ---: | ---: |
-| TCGA-KIRC, one test split, 163 cases | 29.4% | 36.2% | 33.1% |
-| CPTAC-CCRCC, 110 cases | 35.5% | 38.2% | 34.5% |
+- **Digital Pathology Analysis**  
+  Automated processing of whole-slide histopathology images in SVS
+  and DICOM formats.
 
-Each percentage measures how often the most probable combination matched both recorded labels. On CPTAC, B had the highest joint accuracy. The MLP had the lowest log loss for the joint task (2.0875), stage (1.2605) and grade (0.8520). Log loss also considers how much probability the model assigned to the correct answer.
+- **Deep Learning Feature Extraction**  
+  Extraction of high-dimensional visual representations using
+  pretrained CONCH and TITAN foundation models.
 
-[External imputation results](results/OncoPredict_CPTAC_imputation.csv)
+- **Custom Neural Network**  
+  A trained multilayer perceptron for estimating missing clinical
+  characteristics from multimodal information.
 
-## Run the offline demo
+- **Survival Analysis**  
+  Statistical modeling of disease progression and time-dependent
+  event probabilities.
 
-Open `index.html` directly, or run the following from the repository root in Windows PowerShell.
+- **Missing Data Imputation**  
+  Evaluation of image-assisted methods for estimating unavailable
+  clinical information.
+
+- **Interactive Risk Simulation**  
+  Dynamic visualization of predicted risk, survival curves and
+  model comparisons.
+
+- **External Validation**  
+  Evaluation of model generalization using an independent dataset.
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Histopathology Images] --> B[Image Preprocessing]
+    B --> C[Tissue Patch Extraction]
+    C --> D[CONCH Feature Extraction]
+    D --> E[TITAN Slide Representation]
+
+    F[Clinical Information] --> G[Multimodal Integration]
+    E --> G
+
+    G --> H[Survival Modeling]
+    G --> I[Missing Data Imputation]
+    G --> J[Neural Classification]
+
+    I --> H
+
+    H --> K[Risk Estimation]
+    K --> L[Interactive Dashboard]
+    J --> L
+```
+
+## How It Works
+
+### 1. Medical Image Processing
+
+The system processes high-resolution histopathology images and
+identifies relevant tissue regions. These regions are divided into
+smaller patches suitable for deep learning analysis.
+
+### 2. Deep Learning Representation
+
+CONCH extracts visual features from individual tissue patches.
+TITAN aggregates these features and their spatial relationships
+into a compact, 768-dimensional representation of the entire slide.
+
+This representation allows complex visual information to be
+incorporated into machine learning models.
+
+### 3. Multimodal Integration
+
+Image-derived representations are combined with available clinical
+information to support predictive modeling.
+
+The system evaluates different approaches depending on the
+availability of clinical information.
+
+### 4. Prediction and Analysis
+
+Survival models estimate event probabilities over time, while a
+separate neural network estimates missing clinical characteristics.
+
+The application allows users to explore how different inputs
+influence the resulting predictions.
+
+### 5. Interactive Visualization
+
+The web interface presents model comparisons, probability
+distributions, survival curves and experimental results through
+an interactive dashboard.
+
+## Datasets
+
+The project uses two publicly available cancer research cohorts.
+
+| Dataset | Purpose | Patients |
+|---------|---------|---------:|
+| TCGA-KIRC | Model development and internal evaluation | 489 |
+| CPTAC-CCRCC | External imputation evaluation | 110 |
+| CPTAC-CCRCC | External survival evaluation | 105 |
+
+The two CPTAC analyses use overlapping patient populations with
+different eligibility criteria.
+
+## Research and Evaluation
+
+The experimental framework investigates the predictive contribution
+of histopathology images under different clinical data availability
+scenarios.
+
+The evaluation includes:
+
+- Clinical baseline models
+- Multimodal predictive models
+- Neural network classification
+- Missing data simulations
+- Cross-validation
+- Sensitivity and robustness analyses
+- External cohort validation
+- Probability calibration
+- Statistical uncertainty estimation
+
+### Evaluation Metrics
+
+| Metric | Purpose |
+|--------|---------|
+| Integrated Brier Score (IBS) | Time-dependent prediction error |
+| Concordance Index (C-index) | Risk ranking performance |
+| Time-dependent AUC | Discrimination at specific time points |
+| Log Loss | Quality of predicted class probabilities |
+| Accuracy | Classification performance |
+
+## Key Findings
+
+| Experiment | Result |
+|-----------|--------|
+| Image-assisted imputation | 4.62% relative reduction in overall IBS under 25% random joint masking |
+| Internal clinical imputation accuracy | 29.4% |
+| Internal image-assisted imputation accuracy | 36.2% |
+| External image-assisted joint accuracy | 38.2% |
+| External clinical survival C-index | 0.7920 |
+| External multimodal survival C-index | 0.7903 |
+
+The internal classification results correspond to one held-out
+split of 163 cases.
+
+The experiments suggest that histopathology-derived features can
+provide useful complementary information when clinical records
+are incomplete.
+
+When complete clinical information was available, the addition of
+image representations did not demonstrate a consistent improvement
+in survival prediction.
+
+The custom neural network achieved the lowest external log loss
+across all three evaluated classification tasks.
+
+Detailed experimental results are available in the
+[results directory](results/).
+
+## Technologies
+
+| Category | Technologies |
+|----------|-------------|
+| Programming Languages | Python, JavaScript |
+| Deep Learning | PyTorch, Transformers |
+| Machine Learning | Scikit-learn |
+| Computer Vision | OpenCV, OpenSlide |
+| Digital Pathology | CONCH, TITAN |
+| Medical Imaging | DICOM, SVS, PyDICOM |
+| Data Processing | NumPy, Pandas |
+| Statistical Modeling | Cox Proportional Hazards |
+| Frontend | HTML, CSS, JavaScript |
+| Automation | PowerShell |
+
+## Project Structure
+
+```text
+OncoPredict/
+├── model/
+│   └── train4.py
+├── research/
+│   ├── step01/
+│   └── step2a/
+├── results/
+├── core.py
+├── server.py
+├── index.html
+├── smoke.js
+├── Start.ps1
+├── requirements-app.txt
+└── README.md
+```
+
+## Getting Started
+
+### Clone the repository
+
+```bash
+git clone https://github.com/manchevamarija/OncoPredict.git
+cd OncoPredict
+```
+
+### Run the interactive demo
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1 -Demo
 ```
 
-No Python installation or GPU is required. The interface is in Macedonian.
+The demo includes 163 embedded examples and can run directly in
+a web browser without installing Python or downloading model weights.
 
-1. Choose one of the 163 embedded test projections under **Тестен пример**.
-2. Set both **Стадиум** (stage) and **Градус** (grade) to **Непознат** (unknown).
-3. Compare the three-year risk estimates and expand **Невронска мрежа** to inspect the 12 class probabilities.
-4. Enter known stage and grade values to switch to the complete-record comparison.
-
-You can also load a compatible 768-dimensional TITAN `.npy` vector. Uploaded inputs use the fallback site category. Verify age and sex before interpreting the simulation.
-
-## Process a local slide
-
-Use 64-bit Python 3.12 on Windows. The launcher looks for an existing environment or creates `.venv`. Initial downloads may take several GB.
+### Run the full application
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Start.ps1
 ```
 
-Add `-Cpu` for CPU mode. Open http://127.0.0.1:8765 and keep the terminal open. Stop the server with Ctrl+C.
+Open the application at:
 
-- Obtain approved access to [TITAN](https://huggingface.co/MahmoodLab/TITAN). Enter a Hugging Face READ token only at the hidden local prompt. The loader uses a pinned revision with `trust_remote_code=True` in `core.py`.
-- Select one de-identified H&E tumor SVS slide or all files from one compatible DICOM WSI series. Choose **Обработи препарат** to process the slide.
-- SVS resampling to approximately 20× is experimental. See [resolution notes](README_SVS_20X.txt).
+```text
+http://127.0.0.1:8765
+```
 
-A local demonstration processed 2,525 patches from one SVS slide on an NVIDIA RTX 3050 Ti Laptop GPU. The case was part of the training set. This run demonstrates the processing workflow and cannot establish independent predictive accuracy.
+The full application supports local histopathology image processing
+and requires Python 3.12 and approved access to the pretrained
+foundation models.
 
-## Code and reproducibility
+### Run numerical verification
 
-| Path | Purpose |
-| --- | --- |
-| `index.html` | Browser interface, fitted parameters and inference |
-| `server.py`, `core.py` | Local server, slide processing and feature extraction |
-| `model/train4.py` | Downstream model fitting for the first outer split |
-| `research/step01/`, `research/step2a/` | Cohort preparation, model comparisons and missing-data experiments |
-| `results/` | Selected aggregate results |
-| `smoke.js` | Numerical checks for the embedded examples |
+```bash
+node smoke.js
+```
 
-Run `node smoke.js` with Node.js to check the 12-class probability distributions and survival curves for all 163 embedded examples at age 47, male, with both labels hidden. This checks numerical consistency. It does not rerun training, process slides or measure prediction accuracy.
+The verification script checks probability distributions and
+survival curves across all embedded examples.
 
-Retraining with `model/train4.py` requires the original trusted archives `OncoPredict_STEP0_STEP1_archive.zip`, `step2a_package.zip` and `oncopredict_step0_inputs.tar`. Pass their containing directory as the first argument. Research scripts may require additional dependencies and adjustments to environment-specific paths.
+## Scientific Contribution
 
-The repository excludes raw slides, the local demonstration vector, access tokens and pretrained model weights. Follow the terms of the original datasets and models.
+The project brings together several areas of artificial intelligence
+and computational healthcare within a unified experimental framework.
+
+Its main contributions include:
+
+- Integration of pathology foundation models with survival analysis.
+- Development of a custom neural network for clinical imputation.
+- Evaluation of multimodal learning under incomplete data conditions.
+- Investigation of model generalization across independent cohorts.
+- Development of an interactive application for exploring
+  multimodal predictions and experimental results.
+
+## Reproducibility
+
+The repository contains application source code, model training
+scripts, experimental implementations and selected aggregated results.
+
+Full experimental reproduction requires the original research
+datasets, preprocessing artifacts and appropriate model access.
+
+Raw medical images, access credentials and pretrained model weights
+are excluded from this repository.
+
+## Resources
+
+- [The Cancer Genome Atlas (TCGA)](https://www.cancer.gov/tcga)
+- [Clinical Proteomic Tumor Analysis Consortium (CPTAC)](https://proteomics.cancer.gov/programs/cptac)
+- [TITAN](https://huggingface.co/MahmoodLab/TITAN)
+- [CONCH](https://github.com/mahmoodlab/CONCH)
+
+## Disclaimer
+
+OncoPredict is an academic research prototype developed for
+educational and experimental purposes.
+
+It is not a certified medical device and must not be used for
+clinical diagnosis, treatment recommendations or medical
+decision-making.
